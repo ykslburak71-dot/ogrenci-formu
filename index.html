@@ -1,0 +1,378 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Öğrenci Bilgi Formu</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f2f4f7; color: #222; margin: 0; padding: 15px; }
+  .container { max-width: 760px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  h1 { text-align: center; color: #2c4a2e; font-size: 22px; margin-bottom: 5px; }
+  .subtitle { text-align: center; font-size: 13px; color: #555; margin-bottom: 20px; }
+  .section-title { background: #dce6d5; color: #1e351f; padding: 8px 12px; font-weight: bold; border-radius: 5px; margin: 22px 0 12px 0; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; margin-bottom: 12px; }
+  label.main-lbl { font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #2c3e50; }
+  input[type="text"], input[type="date"], input[type="tel"], select, textarea { padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; font-family: inherit; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+  .chip { display: inline-flex; align-items: center; background: #f4f7f4; border: 1px solid #c5d3c5; border-radius: 18px; padding: 5px 11px; font-size: 13px; cursor: pointer; user-select: none; }
+  .chip input { margin-right: 6px; accent-color: #2c5e2e; }
+  .cond-box { background: #fafafa; border: 1px solid #e0e0e0; padding: 10px; border-radius: 6px; margin-bottom: 10px; }
+  .cond-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .cond-row select { min-width: 140px; }
+  .cond-row input { flex: 1; min-width: 200px; }
+  .parent-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  .parent-table th, .parent-table td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+  .parent-table th { background: #e8efe4; }
+  .parent-table input, .parent-table select { width: 94%; padding: 6px; font-size: 13px; }
+  button.btn-submit { width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; background: #2c5e2e; color: white; margin-top: 20px; }
+  button.btn-submit:disabled { background: #888; cursor: not-allowed; }
+  #resultBox { display: none; margin-top: 15px; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>ÖĞRENCİ BİLGİ FORMU</h1>
+  <div class="subtitle">Bilgileriniz telefonunuzda uçtan uca şifrelenerek doğrudan Rehberlik Servisine iletilir.</div>
+
+  <form id="studentForm" onsubmit="submitForm(event)">
+    <div class="field" style="max-width: 200px;">
+      <label class="main-lbl">Tarih</label>
+      <input type="date" name="tarih" id="tarih" readonly style="background-color: #e9ecef; color: #555; cursor: not-allowed; pointer-events: none;" required>
+    </div>
+
+    <div class="section-title">1. ÖĞRENCİ BİLGİSİ</div>
+    <div class="grid">
+      <div class="field"><label class="main-lbl">Öğrenci Adı Soyadı *</label><input type="text" name="ogrenci_ad_soyad" required></div>
+      <div class="field"><label class="main-lbl">Cinsiyet *</label><select name="cinsiyet" required><option value="">Seçiniz</option><option>Kız</option><option>Erkek</option></select></div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label class="main-lbl">Sınıf *</label>
+        <select id="sinif_sec" required>
+          <option value="">Seçiniz</option>
+          <option value="5">5. Sınıf</option><option value="6">6. Sınıf</option>
+          <option value="7">7. Sınıf</option><option value="8">8. Sınıf</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="main-lbl">Şube *</label>
+        <select id="sube_sec" required>
+          <option value="">Seçiniz</option>
+          <option value="A">A Şubesi</option><option value="B">B Şubesi</option>
+          <option value="C">C Şubesi</option><option value="D">D Şubesi</option>
+          <option value="E">E Şubesi</option><option value="F">F Şubesi</option>
+        </select>
+      </div>
+      <div class="field"><label class="main-lbl">Okul Numarası *</label><input type="text" name="okul_no" placeholder="Örn: 145" required></div>
+    </div>
+    <div class="grid">
+      <div class="field"><label class="main-lbl">Doğum Yeri ve Tarihi</label><input type="text" name="dogum_yeri_tarihi" placeholder="Örn: Osmancık - 2013"></div>
+      <div class="field"><label class="main-lbl">Adres</label><input type="text" name="adres"></div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Sürekli kullandığınız ilaç veya tıbbi cihaz var mı?</label>
+      <div class="cond-row">
+        <select id="ilac_durum" onchange="toggleDetail('ilac_durum', 'ilac_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="ilac_detay" placeholder="Varsa ilaç veya cihaz adını yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Sürekli bir hastalığınız var mı?</label>
+      <div class="cond-row">
+        <select id="hastalik_durum" onchange="toggleDetail('hastalik_durum', 'hastalik_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="hastalik_detay" placeholder="Varsa hastalığınızı yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="main-lbl">İlgi Alanları ve Ders Dışı Etkinlikler (Birden fazla seçebilirsiniz)</label>
+      <div class="chip-group" id="ilgi_group">
+        <label class="chip"><input type="checkbox" value="Kitap okuma">Kitap okuma</label>
+        <label class="chip"><input type="checkbox" value="Spor / Takım oyunları">Spor / Takım oyunları</label>
+        <label class="chip"><input type="checkbox" value="Resim / Müzik / Sanat">Resim / Müzik / Sanat</label>
+        <label class="chip"><input type="checkbox" value="Bilgisayar / Dijital oyunlar">Bilgisayar / Dijital oyunlar</label>
+        <label class="chip"><input type="checkbox" value="Okul kulüpleri / Tiyatro">Okul kulüpleri / Tiyatro</label>
+        <label class="chip"><input type="checkbox" value="Akademik kurs / Etüt">Akademik kurs / Etüt</label>
+        <label class="chip"><input type="checkbox" value="Doğa / Gezi">Doğa / Gezi</label>
+      </div>
+      <input type="text" id="ilgi_ek" placeholder="Varsa diğer ilgi alanları veya kurslar...">
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Yakın zamanda taşındınız mı veya okul değiştirdiniz mi?</label>
+      <div class="cond-row">
+        <select id="tasinma_durum" onchange="toggleDetail('tasinma_durum', 'tasinma_detay')"><option value="Hayır">Hayır</option><option value="Evet">Evet</option></select>
+        <input type="text" id="tasinma_detay" placeholder="Evet ise kısaca belirtiniz..." disabled>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Kendinize ait teknolojik aletler ve günlük kullanım süreniz</label>
+      <div class="chip-group" id="tekno_cihaz_group">
+        <label class="chip"><input type="checkbox" value="Kendine ait cihazı yok">Kendine ait cihazı yok</label>
+        <label class="chip"><input type="checkbox" value="Akıllı Telefon">Akıllı Telefon</label>
+        <label class="chip"><input type="checkbox" value="Tablet">Tablet</label>
+        <label class="chip"><input type="checkbox" value="Bilgisayar / Laptop">Bilgisayar / Laptop</label>
+        <label class="chip"><input type="checkbox" value="Oyun Konsolu">Oyun Konsolu</label>
+      </div>
+      <div class="cond-row" style="margin-top:6px;">
+        <span style="font-size:13px; font-weight:600;">Günlük Kullanım Süresi:</span>
+        <select id="tekno_sure">
+          <option value="Kullanmıyor">Kullanmıyor</option><option value="1 saatten az">1 saatten az</option>
+          <option value="1 - 2 saat">1 - 2 saat</option><option value="2 - 4 saat">2 - 4 saat</option><option value="4 saatten fazla">4 saatten fazla</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Hala etkisi altında olduğunuz bir olay yaşadınız mı?</label>
+      <div class="cond-row">
+        <select id="olay_durum" onchange="toggleDetail('olay_durum', 'olay_detay')"><option value="Hayır">Hayır</option><option value="Evet">Evet</option></select>
+        <input type="text" id="olay_detay" placeholder="Yaşamışsanız kısaca açıklayınız..." disabled>
+      </div>
+    </div>
+
+    <div class="section-title">2. VELİ VE ANNE-BABA BİLGİLERİ</div>
+    <div class="grid">
+      <div class="field">
+        <label class="main-lbl">Öğrenci Velisi Kimdir? *</label>
+        <select name="veli_yakinlik" id="veli_yakinlik" onchange="toggleVeliOther()" required>
+          <option value="Anne">Anne</option><option value="Baba">Baba</option><option value="Diğer (Vasi / Akraba)">Diğer (Vasi / Akraba)</option>
+        </select>
+      </div>
+      <div class="field"><label class="main-lbl">Veli Telefon Numarası *</label><input type="tel" name="veli_telefon" placeholder="05XX XXX XX XX" required></div>
+    </div>
+    <div class="field" id="veli_diger_box" style="display:none;">
+      <label class="main-lbl">Veli Anne/Baba Dışında Biriyse Adı Soyadı ve Yakınlığı</label>
+      <input type="text" name="veli_diger_bilgi" placeholder="Örn: Ahmet Yılmaz - Dedesi">
+    </div>
+
+    <div class="field">
+      <label class="main-lbl">Anne - Baba Birliktelik Durumu *</label>
+      <select name="anne_baba_birliktelik" required>
+        <option value="">Seçiniz</option>
+        <option value="Birlikte">Birlikte</option>
+        <option value="Ayrı Yaşıyorlar">Ayrı Yaşıyorlar</option>
+        <option value="Boşanmış">Boşanmış</option>
+        <option value="Anne veya Baba Vefat">Anne veya Baba Vefat</option>
+      </select>
+    </div>
+
+    <table class="parent-table">
+      <tr><th>Anne</th><th>Bilgi Alanı</th><th>Baba</th></tr>
+      <tr><td><input type="text" name="anne_ad_soyad"></td><td>Adı Soyadı</td><td><input type="text" name="baba_ad_soyad"></td></tr>
+      <tr><td><select name="anne_oz"><option value="">Seçiniz</option><option>Öz</option><option>Üvey</option></select></td><td>Öz mü?</td><td><select name="baba_oz"><option value="">Seçiniz</option><option>Öz</option><option>Üvey</option></select></td></tr>
+      <tr><td><select name="anne_sag"><option value="">Seçiniz</option><option>Sağ</option><option>Vefat</option></select></td><td>Sağ mı?</td><td><select name="baba_sag"><option value="">Seçiniz</option><option>Sağ</option><option>Vefat</option></select></td></tr>
+      <tr>
+        <td><select name="anne_engel"><option value="Yok">Yok</option><option value="Var (Bedensel)">Var (Bedensel)</option><option value="Var (Zihinsel/Ruhsal)">Var (Zihinsel/Ruhsal)</option><option value="Var (Süreğen/Diğer)">Var (Süreğen/Diğer)</option></select></td>
+        <td>Engel durumu var mı?</td>
+        <td><select name="baba_engel"><option value="Yok">Yok</option><option value="Var (Bedensel)">Var (Bedensel)</option><option value="Var (Zihinsel/Ruhsal)">Var (Zihinsel/Ruhsal)</option><option value="Var (Süreğen/Diğer)">Var (Süreğen/Diğer)</option></select></td>
+      </tr>
+      <tr>
+        <td><select name="anne_egitim"><option value="">Seçiniz</option><option>Okuryazar Değil</option><option>Okuryazar</option><option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Ön Lisans</option><option>Lisans</option><option>Lisansüstü</option></select></td>
+        <td>Eğitim Durumu</td>
+        <td><select name="baba_egitim"><option value="">Seçiniz</option><option>Okuryazar Değil</option><option>Okuryazar</option><option>İlkokul</option><option>Ortaokul</option><option>Lise</option><option>Ön Lisans</option><option>Lisans</option><option>Lisansüstü</option></select></td>
+      </tr>
+      <tr><td><input type="text" name="anne_meslek"></td><td>Mesleği</td><td><input type="text" name="baba_meslek"></td></tr>
+    </table>
+
+    <div class="section-title">3. AİLE VE HASSAS DURUM BİLGİLERİ</div>
+    <div class="grid">
+      <div class="field">
+        <label class="main-lbl">Kardeş Sayısı (Kendiniz dahil)</label>
+        <select name="kardes_sayisi">
+          <option value="">Seçiniz</option><option>Tek çocuk (1)</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6 ve üzeri</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="main-lbl">Ailenin Maddi Durumu *</label>
+        <select name="maddi_durum" required>
+          <option value="">Seçiniz</option><option value="Kötü">Kötü</option><option value="Orta">Orta</option><option value="İyi">İyi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="main-lbl">Evinizde sizinle birlikte kim/kimler yaşıyor? (Birden fazla seçebilirsiniz)</label>
+      <div class="chip-group" id="evde_group">
+        <label class="chip"><input type="checkbox" value="Anne">Anne</label>
+        <label class="chip"><input type="checkbox" value="Baba">Baba</label>
+        <label class="chip"><input type="checkbox" value="Kardeş(ler)">Kardeş(ler)</label>
+        <label class="chip"><input type="checkbox" value="Büyükanne / Babaanne / Anneanne">Büyükanne / Babaanne / Anneanne</label>
+        <label class="chip"><input type="checkbox" value="Dede">Dede</label>
+        <label class="chip"><input type="checkbox" value="Diğer Akraba">Diğer Akraba</label>
+      </div>
+      <input type="text" id="evde_ek" placeholder="Varsa diğer birlikte yaşayanları yazınız...">
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Aile üyelerinde süreğen hastalığı veya engeli olan birey var mı?</label>
+      <div class="cond-row">
+        <select id="aile_hast_durum" onchange="toggleDetail('aile_hast_durum', 'aile_hast_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="aile_hast_detay" placeholder="Varsa yakınlığı ve hastalığı yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Ailede (resmi raporlu) ruhsal hastalığı olan birey var mı?</label>
+      <div class="cond-row">
+        <select id="ruhsal_durum" onchange="toggleDetail('ruhsal_durum', 'ruhsal_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="ruhsal_detay" placeholder="Varsa yakınlık derecesini yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Ailede bağımlı birey (sadece alkol-madde) var mı?</label>
+      <div class="cond-row">
+        <select id="bagimli_durum" onchange="toggleDetail('bagimli_durum', 'bagimli_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="bagimli_detay" placeholder="Varsa yakınlık derecesini yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="cond-box">
+      <label class="main-lbl">Ailede cezai hükümlü birey var mı?</label>
+      <div class="cond-row">
+        <select id="hukumlu_durum" onchange="toggleDetail('hukumlu_durum', 'hukumlu_detay')"><option value="Yok">Hayır / Yok</option><option value="Var">Evet / Var</option></select>
+        <input type="text" id="hukumlu_detay" placeholder="Varsa yakınlık derecesini yazınız..." disabled>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="main-lbl">Okulun veya rehberlik servisinin özellikle bilmesini istediğiniz hassas bir durum var mı?</label>
+      <textarea name="ozel_hassas_durum" rows="2" placeholder="Varsa kısaca belirtebilirsiniz (İsteğe bağlı)..."></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit" id="submitBtn">Şifrele ve Rehberlik Servisine Gönder</button>
+  </form>
+
+  <div id="resultBox"></div>
+</div>
+
+<script>
+const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw9kQ8ODmASdIdRjFtQ3u
+UvBBloPbrPFhtpfBv9A0stNpYGBUVsuq8lKyacJn2KIFOisOhMaoqkR+ASfVQHLO
+UXE97HF0pV2Co/gEFwnODhxK9q3k5juraLFfC7BcNsfCIXQG5sHCJ3ppmHjhZsPL
+fTT3gb6Z++T05y4dlY5rx9n7f31NhL8WFZiiR3xLGoLKvvV35Rgpxq0WULfbvPvF
+N2JhrERljJGyDKLu/ydUdbZwmpgp7zMQvTXvFpTng2PnDGhqSxB757aHh1DTpr9Q
+ghlIePN2TSsVD8eoPjw2zS3cfSd5I9cRi9mXoUVSAG5Q7yFtQRvgmYAPQLRLITD4
+xQIDAQAB
+-----END PUBLIC KEY-----`;
+const FIREBASE_DB_URL = "﻿https://firebasedatabase.app";
+document.getElementById('tarih').valueAsDate = new Date();
+
+function toggleDetail(selectId, inputId) {
+  const sel = document.getElementById(selectId).value;
+  const inp = document.getElementById(inputId);
+  if (sel === "Var" || sel === "Evet") { inp.disabled = false; inp.focus(); }
+  else { inp.disabled = true; inp.value = ""; }
+}
+
+function toggleVeliOther() {
+  const val = document.getElementById("veli_yakinlik").value;
+  document.getElementById("veli_diger_box").style.display = val.startsWith("Diğer") ? "flex" : "none";
+}
+
+function getChipsValue(groupId, extraInputId) {
+  const checked = Array.from(document.querySelectorAll('#' + groupId + ' input:checked')).map(cb => cb.value);
+  const extra = extraInputId ? document.getElementById(extraInputId).value.trim() : "";
+  if (extra) checked.push("Diğer: " + extra);
+  return checked.join(", ");
+}
+
+function getCondValue(selectId, inputId) {
+  const sel = document.getElementById(selectId).value;
+  const det = document.getElementById(inputId).value.trim();
+  return det ? sel + " (" + det + ")" : sel;
+}
+
+function pemToArrayBuffer(pem) {
+  const b64 = pem.replace(/-----BEGIN PUBLIC KEY-----/g, '').replace(/-----END PUBLIC KEY-----/g, '').replace(/\s+/g, '');
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+function arrayBufferToBase64(buffer) {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const resBox = document.getElementById('resultBox');
+  btn.disabled = true;
+  btn.innerText = "Şifreleniyor ve Gönderiliyor...";
+
+  try {
+    const form = document.getElementById('studentForm');
+    const formData = new FormData(form);
+    const dataObj = {};
+    formData.forEach((value, key) => { dataObj[key] = value.trim(); });
+
+    const sinif = document.getElementById("sinif_sec").value;
+    const sube = document.getElementById("sube_sec").value;
+    dataObj["sinif_sube"] = sinif + "/" + sube;
+
+    dataObj["ilac_cihaz"] = getCondValue("ilac_durum", "ilac_detay");
+    dataObj["ogrenci_hastalik"] = getCondValue("hastalik_durum", "hastalik_detay");
+    dataObj["ilgi_alanlari"] = getChipsValue("ilgi_group", "ilgi_ek");
+    dataObj["tasinma_okul_degisimi"] = getCondValue("tasinma_durum", "tasinma_detay");
+    const cihazlar = getChipsValue("tekno_cihaz_group", null);
+    const sure = document.getElementById("tekno_sure").value;
+    dataObj["teknoloji_kullanimi"] = (cihazlar ? cihazlar : "Belirtilmedi") + " | Süre: " + sure;
+    dataObj["etkisi_altinda_olay"] = getCondValue("olay_durum", "olay_detay");
+    dataObj["evde_yasayanlar"] = getChipsValue("evde_group", "evde_ek");
+    dataObj["aile_suregen_hastalik_engel"] = getCondValue("aile_hast_durum", "aile_hast_detay");
+    dataObj["aile_ruhsal_hastalik"] = getCondValue("ruhsal_durum", "ruhsal_detay");
+    dataObj["aile_bagimli_birey"] = getCondValue("bagimli_durum", "bagimli_detay");
+    dataObj["aile_cezai_hukumlu"] = getCondValue("hukumlu_durum", "hukumlu_detay");
+
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(dataObj));
+    const rsaKey = await window.crypto.subtle.importKey("spki", pemToArrayBuffer(PUBLIC_KEY_PEM), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+    const aesKey = await window.crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const encryptedData = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aesKey, jsonBytes);
+    const rawAesKey = await window.crypto.subtle.exportKey("raw", aesKey);
+    const encryptedAesKey = await window.crypto.subtle.encrypt({ name: "RSA-OAEP" }, rsaKey, rawAesKey);
+
+    const packet = { v: 1, k: arrayBufferToBase64(encryptedAesKey), iv: arrayBufferToBase64(iv), d: arrayBufferToBase64(encryptedData) };
+    const payloadString = "OGRENCI_ENC::" + btoa(JSON.stringify(packet));
+
+    const response = await fetch(FIREBASE_DB_URL + "/gelen_formlar.json", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payloadString)
+    });
+
+    if (!response.ok) throw new Error("Sunucu yanıt vermedi (" + response.status + ")");
+
+    resBox.style.display = "block";
+    resBox.style.background = "#e6f4ea";
+    resBox.style.color = "#1e4620";
+    resBox.innerHTML = "✅ Formunuz başarıyla şifrelendi ve Rehberlik Servisine iletildi. Katılımınız için teşekkür ederiz.";
+    form.reset();
+    document.getElementById('tarih').valueAsDate = new Date();
+  } catch (err) {
+    resBox.style.display = "block";
+    resBox.style.background = "#fce8e6";
+    resBox.style.color = "#a50e0e";
+    resBox.innerHTML = "❌ Gönderim sırasında bir hata oluştu: " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Şifrele ve Rehberlik Servisine Gönder";
+  }
+}
+</script>
+</body>
+</html>
+
